@@ -64,9 +64,14 @@ Vercel.
    the repository variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. Use the
    owning Vercel team's ID and the existing project's ID from their respective
    Vercel settings.
-2. In GitHub **Settings → Environments → production**, add `VERCEL_TOKEN` as an
-   environment secret. Use a [Vercel access token](https://vercel.com/account/tokens)
-   scoped to the team that owns the project.
+2. For short-lived credentials, create a Vercel CLI OIDC policy scoped to this
+   GitHub repository, the `main` branch, the `production` environment and the
+   target Vercel project. Allow the `deploy` command and add the policy ID as the
+   `VERCEL_OIDC_POLICY_ID` repository variable. See the
+   [Vercel CLI OIDC guide](https://vercel.com/docs/cli/oidc).
+   Projects using an access token should leave the policy ID unset and add the
+   [Vercel access token](https://vercel.com/account/tokens) as `VERCEL_TOKEN`
+   in the GitHub `production` environment's secrets.
 3. Open **Actions → Checks → Run workflow** and choose `main` for the first
    release. Future pushes to `main` run the same deploy job after the checks
    pass. The job is skipped until both repository variables are configured.
