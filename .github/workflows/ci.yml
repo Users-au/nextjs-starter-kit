@@ -42,6 +42,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: vercel-production
       cancel-in-progress: false
@@ -63,14 +66,22 @@ jobs:
             echo "::error::This run is out of date. Deploy the current main revision."
             exit 1
           fi
+      - name: Authenticate Vercel CLI with OIDC
+        if: vars.VERCEL_OIDC_POLICY_ID != ''
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          policy: ${{ vars.VERCEL_OIDC_POLICY_ID }}
       - name: Deploy production on Vercel
         env:
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_DEPLOY_SECRET: ${{ secrets.VERCEL_TOKEN }}
         run: |
+          export VERCEL_TOKEN="${VERCEL_TOKEN:-$VERCEL_DEPLOY_SECRET}"
+          unset VERCEL_DEPLOY_SECRET
           if [[ -z "$VERCEL_TOKEN" ]]; then
-            echo "::error::Set the VERCEL_TOKEN secret in the production GitHub environment."
+            echo "::error::Set the VERCEL_OIDC_POLICY_ID variable or the VERCEL_TOKEN production secret."
             exit 1
           fi
           vercel deploy --prod --yes --logs --non-interactive
