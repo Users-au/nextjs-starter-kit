@@ -1,20 +1,8 @@
-"use client"
-
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { authPaths } from "@/lib/auth-paths"
+import Link from "next/link"
+import { usersauSignInUrl } from "@/lib/auth-paths"
 
 export function SignInButton({ callbackUrl, disabled }: { callbackUrl: string; disabled: boolean }) {
-  const router = useRouter()
-  const [loading, setLoading] = useState(false)
-  const [failed, setFailed] = useState(false)
-  return <>
-    <button type="button" disabled={disabled || loading} className="w-full rounded-md bg-indigo-600 px-4 py-3 font-medium text-white disabled:opacity-50" onClick={async () => {
-      setLoading(true)
-      setFailed(false)
-      try { router.push(`${authPaths.redirect}?callbackUrl=${encodeURIComponent(callbackUrl)}`) } catch { setFailed(true) }
-      finally { setLoading(false) }
-    }}>{loading ? "Redirecting…" : "Continue with Users.au"}</button>
-    {failed && <p role="alert" className="mt-3 text-sm text-red-700">Could not start sign-in. Please try again.</p>}
-  </>
+  const style = "inline-block rounded-md border border-indigo-200 px-4 py-2.5 font-medium text-indigo-700"
+  if (disabled) return <button type="button" disabled className={`${style} opacity-50`}>Sign in with redirect</button>
+  return <Link href={usersauSignInUrl(callbackUrl)} className={`${style} hover:bg-indigo-50`}>Sign in with redirect</Link>
 }

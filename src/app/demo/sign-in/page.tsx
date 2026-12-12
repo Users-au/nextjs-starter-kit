@@ -1,13 +1,6 @@
-import { SignInDemo } from "@/components/SignInDemo"
-import { AccessError, getAuthorizedSession } from "@/lib/server-auth"
+import { permanentRedirect } from "next/navigation"
+import { authPaths } from "@/lib/auth-paths"
 
-export const metadata = { title: "Sign-in demos | Users.au Starter Kit" }
-
-export default async function SignInDemoPage() {
-  const session = await getAuthorizedSession().catch((error: unknown) => {
-    if (error instanceof AccessError) return null
-    throw error
-  })
-
-  return <SignInDemo initiallySignedIn={Boolean(session)} />
+export default function LegacySignInDemoPage() {
+  permanentRedirect(authPaths.login)
 }
