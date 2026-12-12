@@ -128,7 +128,7 @@ by default. See the [managed-host patch rollout policy](VERCEL_DEPLOYMENT.md#man
 before considering any temporary Vercel runtime exception.
 These minimums include the [October 2026 runtime security fixes](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases).
 Dependencies include
-Next.js 15.5.28, NextAuth 4.24.15, React 19.3.1, TypeScript 7 (with the TypeScript 6 API compatibility package) and Tailwind CSS 4.
+Next.js 15.5.29, NextAuth 4.24.15, React 19.3.1, TypeScript 7 (with the TypeScript 6 API compatibility package) and Tailwind CSS 4.
 The npm lockfile records exact versions. Use NextAuth **v4** APIs with this code;
 Auth.js v5 is a separate migration. Review versions and security advisories when
 updating dependencies rather than treating this snapshot as permanently secure.
