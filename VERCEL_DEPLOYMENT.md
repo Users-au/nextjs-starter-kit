@@ -53,6 +53,30 @@ repository for automatic deployments is a separate setup step that may require
 additional repository permissions; do it only with the repository maintainer's
 authorization.
 
+### Deploy from GitHub Actions
+
+The **Checks** workflow can deploy to an existing Vercel project through the
+CLI. It builds on Vercel with the target project's Production settings. The
+workflow can identify the project by its IDs without connecting GitHub in
+Vercel.
+
+1. In GitHub **Settings → Secrets and variables → Actions → Variables**, create
+   the repository variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. Use the
+   owning Vercel team's ID and the existing project's ID from their respective
+   Vercel settings.
+2. In GitHub **Settings → Environments → production**, add `VERCEL_TOKEN` as an
+   environment secret. Use a [Vercel access token](https://vercel.com/account/tokens)
+   scoped to the team that owns the project.
+3. Open **Actions → Checks → Run workflow** and choose `main` for the first
+   release. Future pushes to `main` run the same deploy job after the checks
+   pass. The job is skipped until both repository variables are configured.
+4. Confirm the job completes and open the stable production hostname. Build and
+   deploy output appears in the **Deploy production on Vercel** step.
+
+Configure the Production environment variables listed below in Vercel before
+the first deployment. Use a single production deployment trigger if the
+project also has Vercel's Git integration enabled.
+
 ### Dashboard and runtime settings
 
 Import the repository. For a monorepo, select the Next.js workspace root and
