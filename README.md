@@ -98,6 +98,20 @@ to explore sign-in, the protected dashboard, account management and sign-out.
 Deploy your own app with its own OAuth registration and environment settings;
 see the [Vercel deployment guide](VERCEL_DEPLOYMENT.md).
 
+### Sign-in demos
+
+Open `/demo/sign-in` or choose **Try the sign-in demos** on the starter’s sign-in
+page. **Redirect sign-in** opens Users.au in the current tab and brings you back
+to the demo. **Modal sign-in** lets you edit a sample note and open a sign-in
+dialog. Users.au opens in a separate window and the starter verifies the
+resulting session before you can continue with your draft. Use **Sign out**
+before trying the other flow with a fresh session.
+
+The demo uses the starter’s regular OAuth client and registered
+`/auth/usersau/callback`. If the browser blocks the window, sign-in continues in
+the current tab. **Continue in this tab** also selects that flow, with the sample
+draft stored temporarily in that tab’s session storage.
+
 ## Documentation
 
 - [AI implementation guide](docs/AI_IMPLEMENTATION.md): workflow, integration
@@ -114,7 +128,7 @@ by default. See the [managed-host patch rollout policy](VERCEL_DEPLOYMENT.md#man
 before considering any temporary Vercel runtime exception.
 These minimums include the [October 2026 runtime security fixes](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases).
 Dependencies include
-Next.js 15.5.28, NextAuth 4.24.15, React 19.3.1, TypeScript 7 (with the TypeScript 6 API compatibility package) and Tailwind CSS 4.
+Next.js 15.5.29, NextAuth 4.24.15, React 19.3.1, TypeScript 7 (with the TypeScript 6 API compatibility package) and Tailwind CSS 4.
 The npm lockfile records exact versions. Use NextAuth **v4** APIs with this code;
 Auth.js v5 is a separate migration. Review versions and security advisories when
 updating dependencies rather than treating this snapshot as permanently secure.

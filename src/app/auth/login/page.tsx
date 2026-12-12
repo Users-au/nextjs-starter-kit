@@ -1,10 +1,12 @@
 import { getServerSession } from "next-auth"
+import Link from "next/link"
 import { redirect } from "next/navigation"
 import { SignInButton } from "@/components/SignInButton"
 import { getAuthOptions } from "@/lib/auth"
 import { authConfigIssues } from "@/lib/auth-config"
 import { accessDecision } from "@/lib/auth-policy"
 import { safeCallbackUrl } from "@/lib/auth-urls"
+import { signInDemoPath } from "@/lib/sign-in-demo"
 
 const errors: Record<string, string> = {
   Callback: "Sign-in could not be completed. Check the registered callback and supported Users.au scopes, then retry.",
@@ -32,6 +34,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {params.error && <p role="alert" className="mb-5 rounded bg-red-50 p-3 text-sm text-red-800">{errors[params.error] ?? "Sign-in failed. Please retry or contact the app operator."}</p>}
       {issues.length > 0 && <p role="alert" className="mb-5 rounded bg-amber-50 p-3 text-sm text-amber-900">Invalid authentication configuration: {issues.join(", ")}. Contact the app operator.</p>}
       <SignInButton callbackUrl={callbackUrl} disabled={issues.length > 0} />
+      <Link href={signInDemoPath} className="mt-5 inline-block text-sm font-medium text-indigo-700 underline">Try the sign-in demos</Link>
     </div>
   </main>
 }

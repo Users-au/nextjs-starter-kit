@@ -17,9 +17,9 @@
     "test:integration": "node --import tsx --test integration/*.test.ts"
   },
   "dependencies": {
-    "@next/env": "^15.5.28",
+    "@next/env": "^15.5.29",
     "@users-au/client": "https://codeload.github.com/Users-au/frontend-client/tar.gz/refs/tags/v2.1.0",
-    "next": "^15.5.28",
+    "next": "^15.5.29",
     "next-auth": "^4.24.15",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -43,8 +43,9 @@
   "overrides": {
     "postcss": "^8.5.31",
     "brace-expansion@^1.1.7": "^1.1.21",
+    "cross-spawn": "^7.1.1",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.10"
     }
   }
 }
