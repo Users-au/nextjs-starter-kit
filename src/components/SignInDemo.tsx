@@ -132,7 +132,7 @@ export function SignInDemo({ initiallySignedIn }: { initiallySignedIn: boolean }
             <label htmlFor="demo-note" className="block text-sm font-medium">Sample note</label>
             <textarea id="demo-note" ref={draft} rows={3} maxLength={500} onChange={() => setSaved(false)}
               className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 focus-visible:outline-2 focus-visible:outline-indigo-600"
-              defaultValue="I’d like to book the next available appointment." />
+              defaultValue="This text is used to demo how your draft is preserved after signing in." />
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button type="submit" className="rounded-md bg-indigo-600 px-4 py-2.5 font-medium text-white hover:bg-indigo-700">
                 {signedIn ? "Save sample note" : "Open sign-in modal"}
