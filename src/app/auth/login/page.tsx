@@ -1,12 +1,10 @@
 import { getServerSession } from "next-auth"
-import Link from "next/link"
 import { redirect } from "next/navigation"
-import { SignInButton } from "@/components/SignInButton"
+import { SignInDemo } from "@/components/SignInDemo"
 import { getAuthOptions } from "@/lib/auth"
 import { authConfigIssues } from "@/lib/auth-config"
 import { accessDecision } from "@/lib/auth-policy"
 import { safeCallbackUrl } from "@/lib/auth-urls"
-import { signInDemoPath } from "@/lib/sign-in-demo"
 
 const errors: Record<string, string> = {
   Callback: "Sign-in could not be completed. Check the registered callback and supported Users.au scopes, then retry.",
@@ -17,24 +15,20 @@ const errors: Record<string, string> = {
   SessionRequired: "Please sign in to continue.",
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; error?: string; demo?: string }> }) {
   const params = await searchParams
   const issues = authConfigIssues(process.env)
   const callbackUrl = safeCallbackUrl(params.callbackUrl, process.env.NEXTAUTH_URL ?? "http://localhost:3000")
+  let signedIn = false
   if (!issues.length) {
     const session = await getServerSession(getAuthOptions())
     const decision = accessDecision(session, process.env)
-    if (decision === "allowed") redirect(callbackUrl)
+    if (decision === "allowed" && params.demo !== "complete") redirect(callbackUrl)
     if (decision === "forbidden") redirect("/auth/access-denied")
+    signedIn = decision === "allowed"
   }
-  return <main className="flex min-h-screen items-center justify-center bg-gray-50 p-6 text-gray-900">
-    <div className="w-full max-w-md rounded-xl bg-white p-8 shadow">
-      <h1 className="text-2xl font-semibold">Sign in to {process.env.NEXT_PUBLIC_APP_NAME || "your application"}</h1>
-      <p className="my-5 text-sm text-gray-600">Continue with your Users.au account.</p>
-      {params.error && <p role="alert" className="mb-5 rounded bg-red-50 p-3 text-sm text-red-800">{errors[params.error] ?? "Sign-in failed. Please retry or contact the app operator."}</p>}
-      {issues.length > 0 && <p role="alert" className="mb-5 rounded bg-amber-50 p-3 text-sm text-amber-900">Invalid authentication configuration: {issues.join(", ")}. Contact the app operator.</p>}
-      <SignInButton callbackUrl={callbackUrl} disabled={issues.length > 0} />
-      <Link href={signInDemoPath} className="mt-5 inline-block text-sm font-medium text-indigo-700 underline">Try the sign-in demos</Link>
-    </div>
-  </main>
+  return <SignInDemo appName={process.env.NEXT_PUBLIC_APP_NAME || "your application"} callbackUrl={callbackUrl} initiallySignedIn={signedIn} disabled={issues.length > 0}>
+    {params.error && <p role="alert" className="mt-5 rounded bg-red-50 p-3 text-sm text-red-800">{errors[params.error] ?? "Sign-in failed. Please retry or contact the app operator."}</p>}
+    {issues.length > 0 && <p role="alert" className="mt-5 rounded bg-amber-50 p-3 text-sm text-amber-900">Invalid authentication configuration: {issues.join(", ")}. Contact the app operator.</p>}
+  </SignInDemo>
 }

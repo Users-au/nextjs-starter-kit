@@ -100,12 +100,12 @@ see the [Vercel deployment guide](VERCEL_DEPLOYMENT.md).
 
 ### Sign-in demos
 
-Open `/demo/sign-in` or choose **Try the sign-in demos** on the starter’s sign-in
-page. **Redirect sign-in** opens Users.au in the current tab and brings you back
-to the demo. **Modal sign-in** lets you edit a sample note and open a sign-in
-dialog. Users.au opens in a separate window and the starter verifies the
-resulting session before you can continue with your draft. Use **Sign out**
-before trying the other flow with a fresh session.
+On the starter’s sign-in page (`/auth/login`), **Redirect sign-in** opens
+Users.au in the current tab and continues to the application. **Modal sign-in**
+lets you edit a sample note and open a sign-in dialog. Users.au opens in a
+separate window and the starter verifies the resulting session before you
+continue with your draft. Use **Sign out** before trying the other flow with a
+fresh session.
 
 The demo uses the starter’s regular OAuth client and registered
 `/auth/usersau/callback`. If the browser blocks the window, sign-in continues in
@@ -389,6 +389,8 @@ See [identity preferences](docs/identity-preferences.md) for production Redis RE
 ## PAR, branding and return navigation
 
 Login uses confidential server-to-server PAR with S256 PKCE. Application configuration supplies branding and the trusted Home URL. Account-management links point to the application's own account entry, which creates a fresh `/oauth/context` request before opening Auth Profile. The Profile Logo and return action lead to that Home URL. Sign-out creates its own context with a trusted logout destination.
+
+For an existing OAuth client with PAR disabled in Users.au, set `USERSAU_PAR_ENABLED=false` to use standard authorization code sign-in with S256 PKCE. This mode uses the tenant’s hosted branding and account pages. Enable PAR on the OAuth client and remove the variable to use application-specific branding and return links.
 
 Upgrade Auth and run tenant migrations first; enable PAR for existing OAuth applications (new confidential authorization-code applications enable it by default). Configure the tenant's default sign-in return URL as this application's `/auth/usersau/redirect` entry for users who open Auth login directly. This entry starts authorization; `/auth/usersau/callback` completes it and must not be used as a Logo link.
 

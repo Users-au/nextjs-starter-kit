@@ -92,7 +92,7 @@ test("configured branded domains are accepted without weakening origin or templa
 test("public OAuth endpoints keep the canonical callback and checks for OAuth and OIDC", async () => {
   const provider = createAuthOptions({ ...env, USERSAU_SCOPE: "openid profile email" }).providers[0] as OAuthConfig<Record<string, unknown>>
   const callback = `${env.NEXTAUTH_URL}${authPaths.callback}`
-  assert.deepEqual(authPaths, { redirect: "/auth/usersau/redirect", callback: "/auth/usersau/callback", logout: "/logout" })
+  assert.deepEqual(authPaths, { login: "/auth/login", redirect: "/auth/usersau/redirect", callback: "/auth/usersau/callback", logout: "/logout" })
   assert.equal((provider.authorization as { params: { redirect_uri: string } }).params.redirect_uri, callback)
   assert.deepEqual(provider.client?.redirect_uris, [callback])
   const endpoint = provider.token as TokenEndpointHandler

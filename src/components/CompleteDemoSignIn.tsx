@@ -2,7 +2,8 @@
 
 import { useEffect } from "react"
 import Link from "next/link"
-import { signInDemoChannel, signInDemoPath } from "@/lib/sign-in-demo"
+import { authPaths } from "@/lib/auth-paths"
+import { signInDemoChannel } from "@/lib/sign-in-demo"
 
 export function CompleteDemoSignIn({ attempt }: { attempt: string }) {
   useEffect(() => {
@@ -22,7 +23,7 @@ export function CompleteDemoSignIn({ attempt }: { attempt: string }) {
     <div className="w-full max-w-md rounded-xl bg-white p-8 shadow">
       <h1 className="text-xl font-semibold">You’re signed in</h1>
       <p className="mt-3 text-sm text-gray-600">Return to the original tab to continue your draft.</p>
-      <Link href={signInDemoPath} className="mt-5 inline-block font-medium text-indigo-700 underline">Open the demo</Link>
+      <Link href={authPaths.login} className="mt-5 inline-block font-medium text-indigo-700 underline">Open the starter</Link>
     </div>
   </main>
 }

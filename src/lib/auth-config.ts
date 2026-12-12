@@ -41,6 +41,9 @@ export function authConfigIssues(env: AuthEnvironment): string[] {
   }
   if (!["all", "allowlist"].includes(env.USERSAU_ACCESS_MODE ?? "")) issues.push("USERSAU_ACCESS_MODE")
   if (env.USERSAU_ACCESS_MODE === "allowlist" && allowedUserIds(env).length === 0) issues.push("USERSAU_ALLOWED_USER_IDS")
+  if (env.USERSAU_PAR_ENABLED !== undefined && !["true", "false"].includes(env.USERSAU_PAR_ENABLED)) {
+    issues.push("USERSAU_PAR_ENABLED")
+  }
   if (env.USERSAU_PREFERENCES_ENABLED === 'true') {
     const scope = env.USERSAU_SCOPE?.trim() || defaultScope
     if (!['preferences:read', 'preferences:write'].every(value => scope.split(/\s+/).includes(value))) issues.push('USERSAU_SCOPE')
@@ -67,5 +70,6 @@ export function authEnvironment(env: AuthEnvironment) {
     clientSecret: env.USERSAU_CLIENT_SECRET!,
     secret: env.NEXTAUTH_SECRET!,
     scope: env.USERSAU_SCOPE?.trim() || defaultScope,
+    parEnabled: env.USERSAU_PAR_ENABLED !== "false",
   }
 }

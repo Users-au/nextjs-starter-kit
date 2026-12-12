@@ -61,3 +61,21 @@ test('provider rejection never returns the original direct authorization URL', a
   globalThis.fetch = async () => Response.json({ error: 'private-server-detail' }, { status: 401 })
   await assert.rejects(() => pushAuthorizationResponse(Response.json({ url: authorization() }), env), /Users.au rejected the pushed request/)
 })
+
+test('clients with PAR explicitly disabled retain their validated S256 authorization and use hosted account links', async () => {
+  globalThis.fetch = async () => assert.fail('Direct authorization does not send a server-side request')
+  const legacy = { ...env, USERSAU_PAR_ENABLED: 'false' }
+  const signed = Response.json({ url: authorization() }, { headers: { 'set-cookie': 'state=opaque; HttpOnly; Secure' } })
+  const response = await pushAuthorizationResponse(signed, legacy)
+  assert.deepEqual(await response.json(), { url: authorization() })
+  assert.equal(response.headers.get('set-cookie'), 'state=opaque; HttpOnly; Secure')
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+
+  const invalid = new URL(authorization())
+  invalid.searchParams.delete('code_challenge')
+  await assert.rejects(() => pushAuthorizationResponse(Response.json({ url: invalid.href }), legacy), /Invalid Users.au authorization request/)
+  assert.equal(await applicationContextUrl(legacy, 'account'), `${env.USERSAU_HOST}/account`)
+  const logout = new URL(await applicationContextUrl(legacy, 'logout'))
+  assert.equal(logout.pathname, '/logout')
+  assert.equal(logout.searchParams.get('continue'), `${env.NEXTAUTH_URL}/auth/login`)
+})
