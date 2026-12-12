@@ -98,12 +98,14 @@ to explore sign-in, the protected dashboard, account management and sign-out.
 Deploy your own app with its own OAuth registration and environment settings;
 see the [Vercel deployment guide](VERCEL_DEPLOYMENT.md).
 
-### Sign-in modal demo
+### Sign-in demos
 
-Open `/demo/sign-in` or choose **Try the sign-in modal demo** on the starter’s
-sign-in page. Edit the sample note and choose **Sign in to save**. The dialog
-opens the hosted Users.au sign-in in a separate window. The starter verifies
-the resulting session before you can continue with your draft.
+Open `/demo/sign-in` or choose **Try the sign-in demos** on the starter’s sign-in
+page. **Redirect sign-in** opens Users.au in the current tab and brings you back
+to the demo. **Modal sign-in** lets you edit a sample note and open a sign-in
+dialog. Users.au opens in a separate window and the starter verifies the
+resulting session before you can continue with your draft. Use **Sign out**
+before trying the other flow with a fresh session.
 
 The demo uses the starter’s regular OAuth client and registered
 `/auth/usersau/callback`. If the browser blocks the window, sign-in continues in

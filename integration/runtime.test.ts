@@ -65,7 +65,9 @@ test("production server completes OAuth sign-in, protects data and returns minim
     assert.ok((await dashboard.text()).includes("/auth/usersau/account"))
     const demo = await request("/demo/sign-in")
     assert.equal(demo.status, 200)
-    assert.match(await demo.text(), /Sign in to save/)
+    const demoHtml = await demo.text()
+    assert.match(demoHtml, /href="\/auth\/usersau\/redirect\?callbackUrl=%2Fdemo%2Fsign-in"[^>]*>Sign in with redirect<\/a>/)
+    assert.match(demoHtml, />Open sign-in modal<\/button>/)
     const completionPath = "/demo/sign-in/complete?attempt=1a10ace2-dcbc-48ae-b157-2fc507fe1c77"
     const anonymousCompletion = await request(completionPath)
     const completionLogin = new URL(anonymousCompletion.headers.get("location")!, env.NEXTAUTH_URL)
