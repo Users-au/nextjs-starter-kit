@@ -100,17 +100,17 @@ see the [Vercel deployment guide](VERCEL_DEPLOYMENT.md).
 
 ### Sign-in demos
 
-On the starter’s sign-in page (`/auth/login`), **Redirect sign-in** opens
-Users.au in the current tab and continues to the application. **Modal sign-in**
-lets you edit a sample note and open a sign-in dialog. Users.au opens in a
-separate window and the starter verifies the resulting session before you
-continue with your draft. Use **Sign out** before trying the other flow with a
-fresh session.
+On `/auth/login`, **Redirect sign-in** opens Users.au in the current tab and
+continues to the application. **Modal sign-in** displays Users.au inside the
+dialog. Completing authorization closes the dialog and leaves the page and
+sample note in place. Use **Sign out** to start a fresh session.
 
-The demo uses the starter’s regular OAuth client and registered
-`/auth/usersau/callback`. If the browser blocks the window, sign-in continues in
-the current tab. **Continue in this tab** also selects that flow, with the sample
-draft stored temporarily in that tab’s session storage.
+The modal uses the registered `/auth/usersau/callback` and a first-party
+authorization code exchange with S256 PKCE. The Users.au tenant must allow the
+registered app to embed its login and use an isolated partitioned session.
+For an approved direct OAuth client, set `USERSAU_PAR_ENABLED=false` and
+`USERSAU_EMBEDDED_LOGIN_ENABLED=true`. Use a browser that supports partitioned
+cookies for cross-site frames.
 
 ## Documentation
 

@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: '/auth/usersau/callback',
+        headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }],
+      },
     ]
   },
   

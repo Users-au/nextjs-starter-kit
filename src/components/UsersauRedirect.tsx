@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { getCsrfToken } from "next-auth/react"
 import { authPaths } from "@/lib/auth-paths"
+import { requestUsersauSignIn } from "@/lib/sign-in-request"
 
 export function UsersauRedirect({ callbackUrl, identityOrigin }: { callbackUrl: string; identityOrigin: string }) {
   const started = useRef(false)
@@ -11,18 +11,7 @@ export function UsersauRedirect({ callbackUrl, identityOrigin }: { callbackUrl: 
   const begin = useCallback(async () => {
     if (started.current) return
     started.current = true
-    const csrfToken = await getCsrfToken()
-    if (!csrfToken) throw new Error("Missing sign-in CSRF token.")
-    const response = await fetch("/api/auth/signin/usersau", {
-      method: "POST",
-      body: new URLSearchParams({ csrfToken, callbackUrl, json: "true" }),
-    })
-    if (!response.ok) throw new Error("Could not start sign-in.")
-    const { url } = await response.json()
-    const target = typeof url === "string" ? new URL(url) : null
-    if (target?.origin !== identityOrigin || target.pathname !== "/oauth/authorize") {
-      throw new Error("Unexpected Users.au authorization URL.")
-    }
+    const target = await requestUsersauSignIn(callbackUrl, identityOrigin)
     window.location.assign(target.href)
   }, [callbackUrl, identityOrigin])
   const handleFailure = useCallback(() => {

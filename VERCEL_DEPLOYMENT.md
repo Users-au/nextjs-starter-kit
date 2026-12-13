@@ -78,6 +78,11 @@ Vercel.
 4. Confirm the job completes and open the stable production hostname. Build and
    deploy output appears in the **Deploy production on Vercel** step.
 
+For a demo origin registered and approved by the Users.au tenant for embedded
+sign-in, set `USERSAU_EMBEDDED_LOGIN_ENABLED` to `true` in the GitHub production
+environment variables and use `USERSAU_PAR_ENABLED=false` in the Vercel project.
+The workflow passes the opt-in to that deployment’s runtime.
+
 Configure the Production environment variables listed below in Vercel before
 the first deployment. Use a single production deployment trigger if the
 project also has Vercel's Git integration enabled.

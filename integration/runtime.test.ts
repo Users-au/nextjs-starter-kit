@@ -23,6 +23,7 @@ test("production server completes OAuth sign-in, protects data and returns minim
     USERSAU_HOST: "https://runtime-identity.users.test", NEXT_PUBLIC_USERSAU_HOST: "https://runtime-identity.users.test",
     USERSAU_CLIENT_ID: "integration-client", USERSAU_CLIENT_SECRET: "integration-private-fixture",
     USERSAU_ACCESS_MODE: "allowlist", USERSAU_ALLOWED_USER_IDS: "42", USERSAU_SCOPE: "",
+    USERSAU_EMBEDDED_LOGIN_ENABLED: "true", USERSAU_PAR_ENABLED: "true",
     NEXT_TELEMETRY_DISABLED: "1",
   }
   const child = spawn(process.execPath, ["--import", resolve("integration/pushed-provider.mjs"), resolve("node_modules/next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", String(port)], { env, stdio: ["ignore", "pipe", "pipe"] })
@@ -67,27 +68,12 @@ test("production server completes OAuth sign-in, protects data and returns minim
     assert.equal(demo.status, 200)
     const demoHtml = await demo.text()
     assert.match(demoHtml, /href="\/auth\/usersau\/redirect\?callbackUrl=%2Fdashboard%3Ftab%3Dprofile"[^>]*>Sign in with redirect<\/a>/)
-    assert.match(demoHtml, />Open sign-in modal<\/button>/)
+    assert.doesNotMatch(demoHtml, />Open sign-in modal<\/button>/)
     const legacyDemo = await request("/demo/sign-in")
     assert.equal(legacyDemo.status, 308)
     assert.equal(new URL(legacyDemo.headers.get("location")!, env.NEXTAUTH_URL).pathname, "/auth/login")
-    const completionPath = "/demo/sign-in/complete?attempt=1a10ace2-dcbc-48ae-b157-2fc507fe1c77"
-    const anonymousCompletion = await request(completionPath)
-    const completionLogin = new URL(anonymousCompletion.headers.get("location")!, env.NEXTAUTH_URL)
-    assert.equal(completionLogin.pathname, "/auth/login")
-    assert.equal(completionLogin.searchParams.get("callbackUrl"), completionPath)
-    const authorizedCompletion = await request(completionPath, { headers })
-    assert.equal(authorizedCompletion.status, 200)
-    assert.match(await authorizedCompletion.text(), /You’re signed in/)
     const regularSignedIn = await request("/auth/login?callbackUrl=%2Fdashboard%3Ftab%3Dprofile", { headers })
     assert.equal(new URL(regularSignedIn.headers.get("location")!, env.NEXTAUTH_URL).href, `${env.NEXTAUTH_URL}/dashboard?tab=profile`)
-    const fallback = await request("/demo/sign-in/complete?mode=redirect&callbackUrl=%2Fdashboard%3Ftab%3Dprofile", { headers })
-    const fallbackLogin = new URL(fallback.headers.get("location")!, env.NEXTAUTH_URL)
-    assert.equal(fallbackLogin.pathname, "/auth/login")
-    assert.equal(fallbackLogin.searchParams.get("demo"), "complete")
-    assert.equal(fallbackLogin.searchParams.get("callbackUrl"), "/dashboard?tab=profile")
-    const signedInDemo = await request(`${fallbackLogin.pathname}${fallbackLogin.search}`, { headers })
-    assert.match(await signedInDemo.text(), /Save sample note/)
     const deniedScreen = await request("/auth/access-denied")
     assert.equal(deniedScreen.status, 200)
     assert.ok((await deniedScreen.text()).includes("/auth/usersau/account"))
@@ -171,11 +157,18 @@ test("production server completes OAuth sign-in, protects data and returns minim
     const callbackPath = (returnedState: string) => '/auth/usersau/callback?' + new URLSearchParams({
       code: 'integration-code', state: returnedState,
     })
+    const iframeReturn = await request(callbackPath(state), { headers: { 'sec-fetch-dest': 'iframe' } })
+    assert.equal(iframeReturn.status, 200)
+    assert.equal(iframeReturn.headers.get('x-frame-options'), 'SAMEORIGIN')
+    assert.match(iframeReturn.headers.get('content-security-policy')!, /frame-ancestors 'self'/)
+    assert.match(iframeReturn.headers.get('cache-control')!, /no-store/)
+    assert.equal(iframeReturn.headers.getSetCookie().length, 0)
+    assert.match(await iframeReturn.text(), /postMessage.*usersau:embedded-callback/)
     const returnedWithWrongState = await request(callbackPath('wrong-state'), { headers: { cookie: callbackCookies } })
     assert.equal(new URL(returnedWithWrongState.headers.get('location')!).searchParams.get('error'), 'OAuthCallback')
     assert.ok(!returnedWithWrongState.headers.getSetCookie().some(cookie => cookie.startsWith(`${cookieName}=`)))
 
-    const callback = await request(callbackPath(state), { headers: { cookie: callbackCookies } })
+    const callback = await request(callbackPath(state), { headers: { cookie: callbackCookies, 'sec-fetch-dest': 'empty' } })
     assert.equal(callback.headers.get('location'), `${env.NEXTAUTH_URL}/dashboard?tab=profile`)
     const sessionCookie = callback.headers.getSetCookie().find(cookie => cookie.startsWith(`${cookieName}=`))
     assert.ok(sessionCookie)
