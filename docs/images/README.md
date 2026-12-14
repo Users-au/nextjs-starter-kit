@@ -11,4 +11,6 @@ Sources, retrieved 26 October 2026:
 - [Multi-factor authentication](https://www.users.au/screenshots/mfa.png), also used in the [Laravel MFA README](https://github.com/sicaboy/laravel-mfa)
 - [Passkey sign-in](https://www.users.au/_next/static/media/passkey.60fe8d59.png)
 
+The Starter login screenshot was captured from the [live Vercel demo](https://usersau-nextjs-starter.vercel.app/auth/login?callbackUrl=%2Fdashboard).
+
 Product and branding: [Users.au](https://www.users.au).
