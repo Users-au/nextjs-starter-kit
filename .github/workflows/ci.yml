@@ -77,6 +77,7 @@ jobs:
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
           VERCEL_DEPLOY_SECRET: ${{ secrets.VERCEL_TOKEN }}
+          EMBEDDED_LOGIN_ENABLED: ${{ vars.USERSAU_EMBEDDED_LOGIN_ENABLED }}
         run: |
           export VERCEL_TOKEN="${VERCEL_TOKEN:-$VERCEL_DEPLOY_SECRET}"
           unset VERCEL_DEPLOY_SECRET
@@ -84,4 +85,8 @@ jobs:
             echo "::error::Set the VERCEL_OIDC_POLICY_ID variable or the VERCEL_TOKEN production secret."
             exit 1
           fi
-          vercel deploy --prod --yes --logs --non-interactive
+          deploy_args=(--prod --yes --logs --non-interactive)
+          if [[ "$EMBEDDED_LOGIN_ENABLED" == true ]]; then
+            deploy_args+=(--env USERSAU_EMBEDDED_LOGIN_ENABLED=true)
+          fi
+          vercel deploy "${deploy_args[@]}"
