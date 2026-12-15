@@ -17,7 +17,8 @@ export function SignInDemo({ appName, callbackUrl, embeddedOrigin, disabled, chi
   children: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const title = useRef<HTMLHeadingElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const attempt = useRef<SignInAttempt | null>(null)
   const [signedIn, setSignedIn] = useState(false)
@@ -87,6 +88,7 @@ export function SignInDemo({ appName, callbackUrl, embeddedOrigin, disabled, chi
     attempt.current = null
     setFrameUrl("")
     setError("")
+    trigger.current?.focus({ preventScroll: true })
   }
 
   function openSignIn() {
@@ -94,8 +96,14 @@ export function SignInDemo({ appName, callbackUrl, embeddedOrigin, disabled, chi
       setSaved(true)
       return
     }
-    dialog.current?.showModal()
-    title.current?.focus()
+    const modal = dialog.current
+    const content = panel.current
+    if (!modal || !content || modal.open) return
+
+    // Give the native dialog a focus target before showModal runs its focus steps.
+    content.setAttribute("autofocus", "")
+    modal.showModal()
+    if (document.activeElement !== content) content.focus({ preventScroll: true })
     void startSignIn()
   }
 
@@ -126,7 +134,7 @@ export function SignInDemo({ appName, callbackUrl, embeddedOrigin, disabled, chi
               className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 focus-visible:outline-2 focus-visible:outline-indigo-600"
               defaultValue="This text is used to demo how your draft is preserved after signing in." />
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={openSignIn} className="rounded-md bg-indigo-600 px-4 py-2.5 font-medium text-white hover:bg-indigo-700">
+              <button ref={trigger} type="button" aria-haspopup={signedIn ? undefined : "dialog"} onClick={openSignIn} className="rounded-md bg-indigo-600 px-4 py-2.5 font-medium text-white hover:bg-indigo-700">
                 {signedIn ? "Save sample note" : "Open sign-in modal"}
               </button>
               {signedIn && <span role="status" className="text-sm font-medium text-green-800">{saved ? "Sample note saved for this demo." : "Signed in. Your draft is ready."}</span>}
@@ -137,18 +145,20 @@ export function SignInDemo({ appName, callbackUrl, embeddedOrigin, disabled, chi
     </div>
     <dialog ref={dialog} onClose={closeSignIn} aria-labelledby="sign-in-dialog-title"
       className="m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-xl border border-gray-200 bg-white text-gray-900 shadow-xl backdrop:bg-gray-950/50">
-      <div className="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-3">
-        <h2 ref={title} id="sign-in-dialog-title" tabIndex={-1} autoFocus className="text-lg font-semibold">Sign in with Users.au</h2>
-        <button type="button" className="rounded px-2 text-xl text-gray-600 hover:bg-gray-100" aria-label="Close sign-in" onClick={() => dialog.current?.close()}>×</button>
+      <div ref={panel} tabIndex={-1} className="outline-none">
+        <div className="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-3">
+          <h2 id="sign-in-dialog-title" className="text-lg font-semibold">Sign in with Users.au</h2>
+          <button type="button" className="rounded px-2 text-xl text-gray-600 hover:bg-gray-100" aria-label="Close sign-in" onClick={() => dialog.current?.close()}>×</button>
+        </div>
+        {frameUrl ? <iframe ref={frame} title="Users.au sign-in" src={frameUrl} sandbox="allow-forms allow-scripts allow-same-origin"
+          allow="publickey-credentials-get; publickey-credentials-create" referrerPolicy="strict-origin" className="block h-[min(70dvh,650px)] w-full border-0" />
+          : <div className="p-6">
+            {error ? <>
+              <p role="alert" className="text-sm text-gray-700">{error}</p>
+              <button type="button" className="mt-4 rounded-md bg-indigo-600 px-4 py-2 font-medium text-white" onClick={startSignIn}>Try again</button>
+            </> : <p role="status" className="text-sm text-gray-700">Loading Users.au sign-in…</p>}
+          </div>}
       </div>
-      {frameUrl ? <iframe ref={frame} title="Users.au sign-in" src={frameUrl} sandbox="allow-forms allow-scripts allow-same-origin"
-        allow="publickey-credentials-get; publickey-credentials-create" referrerPolicy="strict-origin" className="block h-[min(70dvh,650px)] w-full border-0" />
-        : <div className="p-6">
-          {error ? <>
-            <p role="alert" className="text-sm text-gray-700">{error}</p>
-            <button type="button" className="mt-4 rounded-md bg-indigo-600 px-4 py-2 font-medium text-white" onClick={startSignIn}>Try again</button>
-          </> : <p role="status" className="text-sm text-gray-700">Loading Users.au sign-in…</p>}
-        </div>}
     </dialog>
   </main>
 }
