@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@next/env": "^15.5.29",
-    "@users-au/client": "https://codeload.github.com/Users-au/frontend-client/tar.gz/refs/tags/v2.1.0",
+    "@users-au/client": "https://codeload.github.com/Users-au/frontend-client/tar.gz/2081074564f3ef8caa9b84723334979902d79cc3",
     "next": "^15.5.29",
     "next-auth": "^4.24.15",
     "react": "^19.3.1",
