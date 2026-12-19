@@ -395,3 +395,20 @@ For an existing OAuth client with PAR disabled in Users.au, set `USERSAU_PAR_ENA
 Upgrade Auth and run tenant migrations first; enable PAR for existing OAuth applications (new confidential authorization-code applications enable it by default). Configure the tenant's default sign-in return URL as this application's `/auth/usersau/redirect` entry for users who open Auth login directly. This entry starts authorization; `/auth/usersau/callback` completes it and must not be used as a Logo link.
 
 Fixed tenant return addresses remain fallbacks when there is no application context. Explicit account management stays in Profile after authentication. Each context is single-use at entry, browser-bound and valid for one hour after entry; a new account visit gets a new context. Secrets and branding sources belong on the backend. This branch requires the matching updated SDK and is not a production deployment.
+
+## Manage Users.au users from your server
+
+Create a **Server application** in the Users.au project and grant the required user management permissions. Set `USERSAU_MANAGEMENT_CLIENT_ID` and `USERSAU_MANAGEMENT_CLIENT_SECRET` in your private server environment. The helper uses the existing `USERSAU_HOST` for the project's HTTPS identity origin. Keep the management variables out of `NEXT_PUBLIC_*`.
+
+Use `getUserManagementClient()` from a Node.js Route Handler, Server Action or background job **after checking the operator's permissions for that operation**. The starter's sign-in admission settings grant application access. Define your staff roles and authorization before exposing user management over HTTP.
+
+```ts
+import { getUserManagementClient } from '@/lib/server-user-management'
+
+// Inside your authorized server operation.
+const users = getUserManagementClient()
+const page = await users.listUsers({ status: 'active', limit: 25 })
+const created = await users.inviteUser({ name: 'Sam Lee', email: 'sam@example.com' })
+```
+
+The same client provides `getUser`, `updateUser`, `blockUser`, `unblockUser` and `resendInvitation`. Use `page.next_cursor` to fetch the next page. Check `created.invitation_status` and retain the user ID if you need to resend the email. [User Management API reference](https://docs.users.au/guide/api-reference#user-management)
