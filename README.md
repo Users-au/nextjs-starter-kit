@@ -8,6 +8,8 @@
 
 [![Checks](https://img.shields.io/github/actions/workflow/status/Users-au/nextjs-starter-kit/ci.yml?branch=main&style=flat-square)](https://github.com/Users-au/nextjs-starter-kit/actions/workflows/ci.yml) [![MIT license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](https://opensource.org/licenses/MIT) [![Issues](https://img.shields.io/github/issues/Users-au/nextjs-starter-kit?style=flat-square)](https://github.com/Users-au/nextjs-starter-kit/issues) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](https://github.com/Users-au/nextjs-starter-kit/pulls) [![Node.js](https://img.shields.io/badge/node-22.23.4%2B%20%7C%2024.22.1%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white)](#versions-and-requirements) [![Live demo](https://img.shields.io/badge/demo-Vercel-black?style=flat-square&logo=vercel)](https://usersau-nextjs-starter.vercel.app/auth/login?callbackUrl=%2Fdashboard)
 
+<img src="https://docs.users.au/images/integrations/nextjs.svg" width="650" alt="Next.js application showing the Users.au sign-in button and protected dashboard">
+
 </div>
 
 A Next.js App Router starter with typed minimal sessions, a protected dashboard,
